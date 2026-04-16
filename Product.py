@@ -1,25 +1,46 @@
-# import libraries
-import re
-import nltk
-import spacy
-import pandas as pd
-import joblib
-
-from nltk.tokenize import word_tokenize
-from nltk.corpus import stopwords
-from nltk.stem import WordNetLemmatizer
-
-from sklearn.model_selection import train_test_split
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+from sklearn.linear_model import LogisticRegression
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.model_selection import train_test_split
+from nltk.stem import WordNetLemmatizer
+from nltk.corpus import stopwords
+from nltk.tokenize import word_tokenize
+import joblib
+import pandas as pd
+import spacy
+import nltk
+import re
+import subprocess
+import sys
+
+#
+
+
+def install(package):
+    subprocess.check_call([sys.executable, "-m", "pip", "install", package])
+
+
+required_packages = ["pandas", "scikit-learn", "nltk", "spacy", "joblib"]
+
+for pkg in required_packages:
+    try:
+        __import__(pkg)
+    except ImportError:
+        install(pkg)
+
+# import libraries
+
 
 nltk.download('punkt')
 nltk.download('stopwords')
 nltk.download('wordnet')
 nltk.download('omw-1.4')
+try:
+    nlp = spacy.load("en_core_web_sm")
 
-nlp = spacy.load("en_core_web_sm")
+except:
+    subprocess.check_call(
+        [sys.executable, "-m", "spacy", "download", "en_core_web_sm"])
 
 # review dataset
 texts = ["""I'm writing this review 9 months after use. I'd give this frying pan no starts if I could. Month 2: The 12-inch frying pan became oddly warped and began to wobble on the burner. Month 5: The handle became really loose and felt like it was hanging on by a thread and the wobble became worse. Month 9: Eggs and other food stated sliding to one side of the pan and cooking things unevenly. The wobbling became ridiculous. Do yourself a favor and don't make the same mistake I did. I tried saving a few bucks but ended up with this God-forsaken pan that didn't even last a year. I just bought the OXO Good Grips 12-inch frying pan for only $8 more, and believe me, I could tell right way it is a lot better quality and far more. superior to this hunk of junk they call a frying pan. You get what you pay for.""", """I LOVE these. Awesome. I can easily hear something up and it never sticks to the pan. Beautiful, beautiful, set of pans. Really love these. Cooks everything beautifully. Nothing sticks! I can finally make omelettes without them sticking to the pan! I highly recommend these. All 3 sizes that are in the set are just what I wanted.""", """They're perfect, as long as you follow the directions for the products they'll perform beautifully.""",
